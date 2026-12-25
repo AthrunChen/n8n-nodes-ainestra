@@ -41,7 +41,7 @@ export const AINESTRA_NODE_DESCRIPTION = {
       type: "string",
       default: "deepseek-v4-pro",
       description:
-        "Flagship models: deepseek-v4-pro, claude-fable-5, claude-opus-4-8, gpt-5.6-sol, glm-5.2, kimi-k3, gpt-image-2.6, sora-2",
+        "Frontier models: claude-opus-5-6, claude-sonnet-5-6, gpt-6.3-astra, gpt-6.2-sol, gemini-4-carbon, gemini-3.8-flash, deepseek-v4-pro, glm-5.3-flash, kimi-k3, qwen-3.8-max, minimax-m3, gpt-image-2.6-sunburst, seedance-2.0-mini-720p, kling-v3-pro",
     },
     {
       displayName: "Prompt",

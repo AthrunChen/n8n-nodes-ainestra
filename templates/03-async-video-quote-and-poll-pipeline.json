@@ -27,7 +27,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\"model\":\"sora-2\",\"prompt\":\"slow aerial sunrise over misty mountain lake\",\"duration\":5,\"aspect_ratio\":\"16:9\",\"resolution\":\"720p\"}"
+        "jsonBody": "{\"model\":\"seedance-2.0-mini-720p\",\"prompt\":\"slow aerial sunrise over misty mountain lake\",\"duration\":5,\"aspect_ratio\":\"16:9\",\"resolution\":\"720p\"}"
       }
     },
     {
@@ -48,7 +48,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\"model\":\"sora-2\",\"prompt\":\"slow aerial sunrise over misty mountain lake\",\"duration\":5,\"aspect_ratio\":\"16:9\",\"resolution\":\"720p\"}"
+        "jsonBody": "{\"model\":\"seedance-2.0-mini-720p\",\"prompt\":\"slow aerial sunrise over misty mountain lake\",\"duration\":5,\"aspect_ratio\":\"16:9\",\"resolution\":\"720p\"}"
       }
     },
     {

@@ -1,0 +1,87 @@
+{
+  "name": "Ainestra Cloud — Async Video Quote and Polling Pipeline",
+  "nodes": [
+    {
+      "id": "video-trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [180, 300],
+      "parameters": {}
+    },
+    {
+      "id": "video-estimate",
+      "name": "Pre-Flight Cost Quote",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [420, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ainestracloud.com/v1/videos/estimate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "={{ 'Bearer ' + $env.AINESTRA_API_KEY }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"model\":\"sora-2\",\"prompt\":\"slow aerial sunrise over misty mountain lake\",\"duration\":5,\"aspect_ratio\":\"16:9\",\"resolution\":\"720p\"}"
+      }
+    },
+    {
+      "id": "video-submit",
+      "name": "Submit Async Video Job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ainestracloud.com/v1/videos",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "={{ 'Bearer ' + $env.AINESTRA_API_KEY }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"model\":\"sora-2\",\"prompt\":\"slow aerial sunrise over misty mountain lake\",\"duration\":5,\"aspect_ratio\":\"16:9\",\"resolution\":\"720p\"}"
+      }
+    },
+    {
+      "id": "wait-poll",
+      "name": "Wait 15s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [920, 300],
+      "parameters": { "amount": 15, "unit": "seconds" }
+    },
+    {
+      "id": "video-status",
+      "name": "Poll Video Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1160, 300],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.ainestracloud.com/v1/videos/' + $('Submit Async Video Job').item.json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "={{ 'Bearer ' + $env.AINESTRA_API_KEY }}" }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": { "main": [[{ "node": "Pre-Flight Cost Quote", "type": "main", "index": 0 }]] },
+    "Pre-Flight Cost Quote": { "main": [[{ "node": "Submit Async Video Job", "type": "main", "index": 0 }]] },
+    "Submit Async Video Job": { "main": [[{ "node": "Wait 15s", "type": "main", "index": 0 }]] },
+    "Wait 15s": { "main": [[{ "node": "Poll Video Status", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

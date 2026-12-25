@@ -1,0 +1,86 @@
+{
+  "name": "Ainestra Cloud — 3-Model Parallel Prompt Eval Arena",
+  "nodes": [
+    {
+      "id": "arena-trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [180, 320],
+      "parameters": {}
+    },
+    {
+      "id": "eval-claude",
+      "name": "Claude (claude-fable-5)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 160],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ainestracloud.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "={{ 'Bearer ' + $env.AINESTRA_API_KEY }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"model\":\"claude-fable-5\",\"messages\":[{\"role\":\"user\",\"content\":\"Explain idempotency keys in 2 sentences.\"}],\"max_tokens\":256}"
+      }
+    },
+    {
+      "id": "eval-gpt",
+      "name": "GPT (gpt-5.6-sol)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 320],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ainestracloud.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "={{ 'Bearer ' + $env.AINESTRA_API_KEY }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"model\":\"gpt-5.6-sol\",\"messages\":[{\"role\":\"user\",\"content\":\"Explain idempotency keys in 2 sentences.\"}],\"max_tokens\":256}"
+      }
+    },
+    {
+      "id": "eval-deepseek",
+      "name": "DeepSeek (deepseek-v4-pro)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 480],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ainestracloud.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "={{ 'Bearer ' + $env.AINESTRA_API_KEY }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"model\":\"deepseek-v4-pro\",\"messages\":[{\"role\":\"user\",\"content\":\"Explain idempotency keys in 2 sentences.\"}],\"max_tokens\":256}"
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[
+        { "node": "Claude (claude-fable-5)", "type": "main", "index": 0 },
+        { "node": "GPT (gpt-5.6-sol)", "type": "main", "index": 0 },
+        { "node": "DeepSeek (deepseek-v4-pro)", "type": "main", "index": 0 }
+      ]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

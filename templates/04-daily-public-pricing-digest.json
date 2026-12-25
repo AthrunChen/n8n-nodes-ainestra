@@ -1,0 +1,41 @@
+{
+  "name": "Ainestra Cloud — Daily Public Model Pricing Digest (No API Key)",
+  "nodes": [
+    {
+      "id": "daily-cron",
+      "name": "Daily Schedule (09:00)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300],
+      "parameters": {
+        "rule": { "interval": [{ "field": "cronExpression", "expression": "0 9 * * *" }] }
+      }
+    },
+    {
+      "id": "fetch-pricing",
+      "name": "Fetch Public Pricing Catalog",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.ainestracloud.com/api/v1/pricing/public"
+      }
+    },
+    {
+      "id": "format-digest",
+      "name": "Format Sanitized Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 300],
+      "parameters": {
+        "jsCode": "const models = ($input.first().json.data?.models || []).map((m) => ({ name: m.name, provider: m.provider, gateway_in_cny: m.gateway_cny_per_million?.input, gateway_out_cny: m.gateway_cny_per_million?.output, savings_pct: Math.round((m.savings_percent || 0) * 10) / 10 }));\nreturn [{ json: { count: models.length, models } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Daily Schedule (09:00)": { "main": [[{ "node": "Fetch Public Pricing Catalog", "type": "main", "index": 0 }]] },
+    "Fetch Public Pricing Catalog": { "main": [[{ "node": "Format Sanitized Summary", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

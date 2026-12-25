@@ -1,0 +1,60 @@
+{
+  "name": "Ainestra Cloud — Batch Blog Cover Image Generator",
+  "nodes": [
+    {
+      "id": "manual-start",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 300],
+      "parameters": {}
+    },
+    {
+      "id": "refine-prompt",
+      "name": "Refine Visual Prompt",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ainestracloud.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "={{ 'Bearer ' + $env.AINESTRA_API_KEY }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'deepseek-v4-pro', messages: [{ role: 'system', content: 'Convert the blog title into a crisp editorial cover image prompt with zero text overlay.' }, { role: 'user', content: $json.title || 'Distributed Systems Observability' }] }) }}"
+      }
+    },
+    {
+      "id": "gen-image",
+      "name": "Generate Cover Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ainestracloud.com/v1/images/generations",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "={{ 'Bearer ' + $env.AINESTRA_API_KEY }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'gpt-image-2.6', prompt: $json.choices[0].message.content, size: '1536x1024', n: 1 }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": { "main": [[{ "node": "Refine Visual Prompt", "type": "main", "index": 0 }]] },
+    "Refine Visual Prompt": { "main": [[{ "node": "Generate Cover Image", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

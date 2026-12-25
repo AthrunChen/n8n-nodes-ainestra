@@ -1,0 +1,38 @@
+{
+  "name": "n8n-nodes-ainestra",
+  "version": "1.0.0",
+  "description": "n8n community node and 5 ready-to-import workflow templates for unified Chat, Image, Async Video, and live public model pricing via Ainestra Cloud.",
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "n8n-templates",
+    "llm-gateway",
+    "ai-workflow",
+    "openai-compatible",
+    "anthropic",
+    "ainestra"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://docs.ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=n8n-nodes-ainestra",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AthrunChen/n8n-nodes-ainestra.git"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "validate:templates": "node scripts/validate-templates.mjs"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/AinestraCloudApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/AinestraCloud/AinestraCloud.node.js"
+    ]
+  }
+}

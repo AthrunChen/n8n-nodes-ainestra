@@ -7,8 +7,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIR = path.resolve(__dirname, "..", "templates");
 const files = fs.readdirSync(DIR).filter((f) => f.endsWith(".json")).sort();
 
-if (files.length < 5) {
-  console.error(`Expected at least 5 workflow templates, found ${files.length}`);
+if (files.length < 7) {
+  console.error(`Expected at least 7 workflow templates, found ${files.length}`);
   process.exit(1);
 }
 

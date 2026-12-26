@@ -48,7 +48,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'gpt-image-2.6', prompt: $json.choices[0].message.content, size: '1536x1024', n: 1 }) }}"
+        "jsonBody": "={{ JSON.stringify({ model: 'gpt-image-2.6-sunburst', prompt: $json.choices[0].message.content, size: '1536x1024', n: 1 }) }}"
       }
     }
   ],

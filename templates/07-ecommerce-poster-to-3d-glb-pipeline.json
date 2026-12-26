@@ -1,0 +1,97 @@
+{
+  "name": "Ainestra Cloud — E-Commerce Hero Poster to 3D GLB Asset Pipeline",
+  "nodes": [
+    {
+      "id": "ec-trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [160, 300],
+      "parameters": {}
+    },
+    {
+      "id": "ec-poster",
+      "name": "Render Concept Poster (GPT Image 2.6 Flare)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [420, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ainestracloud.com/v1/images/generations",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "={{ 'Bearer ' + $env.AINESTRA_API_KEY }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"model\":\"gpt-image-2.6-flare\",\"prompt\":\"Minimalist matte titanium espresso tumbler isolated on clean studio cyclorama, soft diffused rim lighting, product photography\",\"size\":\"1024x1024\",\"n\":1}"
+      }
+    },
+    {
+      "id": "ec-3d-submit",
+      "name": "Submit Async 3D GLB (Tripo v3.1 + Budget Cap)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [700, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ainestracloud.com/v1/3d/generations",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "={{ 'Bearer ' + $env.AINESTRA_API_KEY }}" },
+            { "name": "Content-Type", "value": "application/json" },
+            { "name": "X-Max-Cost", "value": "0.80" },
+            { "name": "Idempotency-Key", "value": "={{ 'n8n-ec-3d-' + $execution.id }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"model\":\"tripo-h-v3.1-text-to-3d\",\"prompt\":\"Minimalist matte titanium espresso tumbler, clean watertight manifold product mesh\"}"
+      }
+    },
+    {
+      "id": "ec-3d-wait",
+      "name": "Wait 20s for 3D Mesh",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [960, 300],
+      "parameters": { "amount": 20, "unit": "seconds" }
+    },
+    {
+      "id": "ec-3d-poll",
+      "name": "Poll 3D Task Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1200, 300],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.ainestracloud.com/v1/3d/tasks/' + $('Submit Async 3D GLB (Tripo v3.1 + Budget Cap)').item.json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "={{ 'Bearer ' + $env.AINESTRA_API_KEY }}" }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Render Concept Poster (GPT Image 2.6 Flare)", "type": "main", "index": 0 }]]
+    },
+    "Render Concept Poster (GPT Image 2.6 Flare)": {
+      "main": [[{ "node": "Submit Async 3D GLB (Tripo v3.1 + Budget Cap)", "type": "main", "index": 0 }]]
+    },
+    "Submit Async 3D GLB (Tripo v3.1 + Budget Cap)": {
+      "main": [[{ "node": "Wait 20s for 3D Mesh", "type": "main", "index": 0 }]]
+    },
+    "Wait 20s for 3D Mesh": {
+      "main": [[{ "node": "Poll 3D Task Status", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

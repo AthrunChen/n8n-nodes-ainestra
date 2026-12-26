@@ -51,7 +51,7 @@
     },
     {
       "id": "fallback-model",
-      "name": "Fallback Chat (glm-5.2)",
+      "name": "Fallback Chat (glm-5.3-flash)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [960, 380],
@@ -67,14 +67,14 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'glm-5.2', messages: [{ role: 'user', content: $('Webhook Trigger').item.json.body?.prompt || 'Hello from n8n' }], temperature: 0.3 }) }}"
+        "jsonBody": "={{ JSON.stringify({ model: 'glm-5.3-flash', messages: [{ role: 'user', content: $('Webhook Trigger').item.json.body?.prompt || 'Hello from n8n' }], temperature: 0.3 }) }}"
       }
     }
   ],
   "connections": {
     "Webhook Trigger": { "main": [[{ "node": "Primary Chat (deepseek-v4-pro)", "type": "main", "index": 0 }]] },
     "Primary Chat (deepseek-v4-pro)": { "main": [[{ "node": "Check Primary OK", "type": "main", "index": 0 }]] },
-    "Check Primary OK": { "main": [[], [{ "node": "Fallback Chat (glm-5.2)", "type": "main", "index": 0 }]] }
+    "Check Primary OK": { "main": [[], [{ "node": "Fallback Chat (glm-5.3-flash)", "type": "main", "index": 0 }]] }
   },
   "settings": { "executionOrder": "v1" }
 }

@@ -1,0 +1,146 @@
+{
+  "name": "Ainestra Cloud — Short-Drama Storyboard to Keyframe, Video & Suno v6 BGM Pipeline",
+  "nodes": [
+    {
+      "id": "sd-trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [160, 300],
+      "parameters": {}
+    },
+    {
+      "id": "sd-script",
+      "name": "Expand Shot Script (Claude 5.6)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [400, 300],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ainestracloud.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "={{ 'Bearer ' + $env.AINESTRA_API_KEY }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"model\":\"claude-sonnet-5-6\",\"messages\":[{\"role\":\"system\",\"content\":\"Return a single concise cinematic shot prompt (under 50 words) for a rain-soaked neon alleyway short drama scene.\"},{\"role\":\"user\",\"content\":\"Episode 1 opening shot: detective glances at a glowing holographic umbrella.\"}],\"max_tokens\":160}"
+      }
+    },
+    {
+      "id": "sd-keyframe",
+      "name": "Generate Keyframe (GPT Image 2.6)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 220],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ainestracloud.com/v1/images/generations",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "={{ 'Bearer ' + $env.AINESTRA_API_KEY }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'gpt-image-2.6-sunburst', prompt: $json.choices?.[0]?.message?.content || 'Cinematic neon alleyway in rain', size: '1536x1024', n: 1 }) }}"
+      }
+    },
+    {
+      "id": "sd-video-quote",
+      "name": "Pre-Flight Video Quote (Seedance 2.0)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 380],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ainestracloud.com/v1/videos/estimate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "={{ 'Bearer ' + $env.AINESTRA_API_KEY }}" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'seedance-2.0-mini-720p', prompt: $json.choices?.[0]?.message?.content || 'Cinematic neon alleyway in rain', duration: 5, aspect_ratio: '16:9', resolution: '720p' }) }}"
+      }
+    },
+    {
+      "id": "sd-music",
+      "name": "Submit BGM Track (Suno v6 + Budget Cap)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [940, 380],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ainestracloud.com/v1/music/generations",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "={{ 'Bearer ' + $env.AINESTRA_API_KEY }}" },
+            { "name": "Content-Type", "value": "application/json" },
+            { "name": "X-Max-Cost", "value": "0.50" },
+            { "name": "Idempotency-Key", "value": "={{ 'n8n-sd-bgm-' + $execution.id }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"model\":\"suno-v6\",\"prompt\":\"moody cyberpunk noir synthwave background score, rain atmosphere, instrumental\",\"instrumental\":true}"
+      }
+    },
+    {
+      "id": "sd-music-wait",
+      "name": "Wait 15s for BGM",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [1180, 380],
+      "parameters": { "amount": 15, "unit": "seconds" }
+    },
+    {
+      "id": "sd-music-poll",
+      "name": "Poll BGM Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1400, 380],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://api.ainestracloud.com/v1/music/tasks/' + $('Submit BGM Track (Suno v6 + Budget Cap)').item.json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "={{ 'Bearer ' + $env.AINESTRA_API_KEY }}" }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": { "main": [[{ "node": "Expand Shot Script (Claude 5.6)", "type": "main", "index": 0 }]] },
+    "Expand Shot Script (Claude 5.6)": {
+      "main": [
+        [
+          { "node": "Generate Keyframe (GPT Image 2.6)", "type": "main", "index": 0 },
+          { "node": "Pre-Flight Video Quote (Seedance 2.0)", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Pre-Flight Video Quote (Seedance 2.0)": {
+      "main": [[{ "node": "Submit BGM Track (Suno v6 + Budget Cap)", "type": "main", "index": 0 }]]
+    },
+    "Submit BGM Track (Suno v6 + Budget Cap)": {
+      "main": [[{ "node": "Wait 15s for BGM", "type": "main", "index": 0 }]]
+    },
+    "Wait 15s for BGM": {
+      "main": [[{ "node": "Poll BGM Status", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}
